@@ -16,8 +16,15 @@ from scipy.linalg import solve_banded
 from pathlib import Path
 from openpyxl import load_workbook
 import os
+# A workbook path on the command line leaves the default example intact.
+workbook = Path(__file__).resolve().with_name("Inputs.xlsx")
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Run an Excel irrigation scenario")
+    parser.add_argument("workbook", nargs="?", type=Path, default=workbook)
+    workbook = parser.parse_args().workbook.resolve()
 os.chdir(Path(__file__).resolve().parent)
-book = load_workbook('Inputs.xlsx')
+book = load_workbook(workbook)
 
 # 2. Workbook interface
 # Enter literal numbers in the blue cells. openpyxl reads formulas as text
@@ -59,7 +66,8 @@ validate(len(TIMES)>=2 and TIMES[0]==0 and min(np.diff(TIMES))>0,'Times must inc
 # (mm/h). Combine simultaneous sources in one row. Gaps have zero supply.
 # All supplied water enters the soil. Ponding and runoff are omitted.
 events=[]
-for i in range(5,25):
+# Read all events, including events beyond the old 20-row template.
+for i in range(5, book[schedule].max_row + 1):
     if all(book[schedule][f'{c}{i}'].value is None for c in 'ABCD'):
         continue
     start,length,irr,rain=[read(schedule,f'{c}{i}') for c in 'ABCD']

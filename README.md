@@ -19,6 +19,40 @@ Each run replaces `profiles.csv` and `profiles.png` beside the script. The CSV g
 
 The example applies 5 mm/h for 6 hours to a 1 m loam column with ET disabled. After 24 hours the simulated storage gain is 29.6608 mm and drainage is 0.3392 mm. Compare your run with the [water balance](examples/water_balance.txt) and [profiles](examples/profiles.csv). These illustrative inputs have not been calibrated against field measurements.
 
+## 30-day deficit irrigation experiment
+
+Run one of these commands from the project folder. The optional workbook path lets you keep the original 24-hour example unchanged.
+
+```sh
+python run_model.py examples/month/Deficit_50.xlsx
+python run_model.py examples/month/Full_100.xlsx
+```
+
+Both [deficit](examples/month/Deficit_50.xlsx) and [full](examples/month/Full_100.xlsx) workbooks use daily irrigation and Feddes uptake. Change B10 on the crop sheet to compare methods. Each command replaces the standard result files beside the script. Save them between runs. The updated template accommodates 30 events. The solver also reads additional rows in columns A–D.
+
+For all 27 combinations use the supplied unmodified Inputs.xlsx and run
+
+```sh
+python compare_month.py
+python plot_month.py
+```
+
+The first script sets the treatments in memory. It writes [day 30 totals](examples/month/summary.csv) and [daily records](examples/month/daily.csv). Day 0 is the initial state. Each later row represents the end of that day, before the next irrigation. Water flux totals are cumulative. Subtract successive values to obtain daily depths. The second script redraws the comparison below.
+
+![Cumulative actual and potential evapotranspiration by treatment](examples/month/comparison.png)
+
+The example represents a 1 m loam profile with a 0.6 m rooting depth and a uniform initial pressure head of −1.5 m. No rain falls. With ET₀ of 6 mm/day and Kc of 1.05 (Kcb 0.90 plus Ke 0.15), potential ET is 6.3 mm/day or 189 mm over 720 hours.
+
+| Irrigation budget | Daily equivalent | Total | Daily run time at 6 mm/h |
+|---|---:|---:|---:|
+| 50% replacement | 3.15 mm | 94.5 mm | 31.5 minutes |
+| Original schedule, 95.24% | 6.00 mm | 180 mm | 60 minutes |
+| 100% replacement | 6.30 mm | 189 mm | 63 minutes |
+
+Apply each budget at the start of every 1, 2 or 7 days. The weekly treatment has four 7-day applications and a final 2-day allocation on day 29. This keeps total irrigation equal across frequencies. The original treatment retains the weekly rate from the seven-day exercise, with a regular 48-hour interval for every-other-day irrigation.
+
+Replacement percentages refer to potential ET. Actual ET can exceed irrigation by drawing on stored soil water, or fall short of demand even with full replacement when some cells dry out. Examine the depth distribution before interpreting the results. The Uniform method lumps evaporation into root extraction. Only FAO-56 and Feddes separate those two components. These simulations are illustrative and do not estimate crop yield.
+
 ## Change inputs
 
 Edit blue cells using numbers and the B10 dropdown and save the workbook before running again. Keep the sheet names and cell positions unchanged.
