@@ -8,6 +8,30 @@ Developed by Prof. Isaya Kisekka, UC Davis
 
 Simulate vertical soil water flow during and after irrigation or rainfall. The Python solver reads an Excel workbook and produces water content and pressure head profiles.
 
+## Simplified student commands
+
+Open a terminal in the extracted [student project](https://github.com/ikisekka/Richards-Equation-1D) folder containing `run_model.py`. For first-time setup, follow [HW 0](https://github.com/ikisekka/Richards-Equation-1D/blob/main/homework/HW00/Instructions.md).
+
+**Read the assignment**
+
+```sh
+python run_model.py --homework 1
+```
+
+**Run all treatments for the week**
+
+```sh
+python run_model.py --run-homework 1
+```
+
+**Run just one treatment** (HW 2, Loam)
+
+```sh
+python run_model.py --run-homework 2 --case Loam
+```
+
+Use week numbers 0–8. For `--case`, match the workbook name exactly, including capitalization, and omit `.xlsx`. Each run creates a new timestamped folder under the corresponding week, such as `Results/HW02/`. Open `summary.csv` there for the totals.
+
 ## Start here for HYD 110
 
 Download **Code → Download ZIP**, extract the entire folder and open a terminal in the folder containing run_model.py. No programming experience is assumed. Install Python 3.10 or newer. On Windows you can replace `python` with `py`. On macOS or Linux you may need `python3`.
