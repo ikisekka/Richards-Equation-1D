@@ -270,6 +270,8 @@ def simulate():
     initial = hydraulic(h)[0]
     profiles, rows, history = [], [], []
     t = drained = actual = evaporated = 0.0
+    stress_hours = 0.0
+    first_stress_day = None
     dt = 0.01
     # Include hourly values and event boundaries for the management graphs.
     edges = [v for event in events for v in event[:2] if v <= TIMES[-1]]
@@ -289,6 +291,13 @@ def simulate():
                     raise RuntimeError(f"Failed to converge at {t:g} h. Check inputs.")
                 continue
             h, outflow, extracted, surface_loss = result
+            # Count only accepted steps with at least 1% unmet root demand.
+            # Uniform uses lumped ET, so this is a supply shortfall proxy.
+            potential = (et-evap_rate)*delta
+            if potential > 0 and extracted <= 0.99*potential:
+                stress_hours += delta
+                if first_stress_day is None:
+                    first_stress_day = int(t//24)+1
             evaporated += surface_loss
             actual += extracted + surface_loss
             # Integrate the accepted bottom flux in mm. Grow the proposed time
@@ -302,6 +311,7 @@ def simulate():
                         soil_evaporation_mm=evaporated,
                         potential_root_uptake_mm=(et-evap_rate)*target,
                         potential_evaporation_mm=evap_rate*target)
+        rows[-1].update(stress_hours=stress_hours, first_stress_day=first_stress_day)
         history.append(theta)
         if target not in TIMES:
             continue
@@ -327,6 +337,8 @@ if __name__ == "__main__":
     import csv
     print("Root uptake model", method)
     profiles, rows, history = simulate()
+    from reporting import single
+    single(rows, profiles)
     with open("management.csv", "w", newline="") as output:
         writer = csv.DictWriter(output, fieldnames=rows[0].keys(), lineterminator="\n")
         writer.writeheader()

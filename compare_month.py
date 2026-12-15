@@ -1,5 +1,4 @@
 """Compare 30 days of irrigation with the supplied HYD 110 loam example."""
-import csv
 import itertools
 import runpy
 from concurrent.futures import ProcessPoolExecutor
@@ -46,14 +45,9 @@ def trial(case):
                for x in rows if x['time_h']%24 == 0]
     assert len(samples)==31 and samples[-1]['day']==30
     print(case, samples[-1]['actual_ET_mm'], error, flush=True)
-    return samples, dict(**samples[-1], max_abs_error_mm=error)
-
-
-def save(name, records):
-    with (destination/name).open('w',newline='') as f:
-        writer = csv.DictWriter(f,fieldnames=records[0],lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(records)
+    # Retain hourly profiles and exact event boundaries for contour plots.
+    times = np.array([row["time_h"] for row in rows])
+    return samples, dict(**samples[-1], max_abs_error_mm=error), times, history, profiles[0][:,1]
 
 
 if __name__=='__main__':
@@ -61,5 +55,5 @@ if __name__=='__main__':
     cases = itertools.product(['Uniform','FAO-56','Feddes'],[1,2,7],[3.15,6,6.3])
     with ProcessPoolExecutor(2) as pool:
         results = list(pool.map(trial,cases))
-    save('daily.csv',[row for samples,_ in results for row in samples])
-    save('summary.csv',[last for _,last in results])
+    from reporting import batch
+    batch(destination, results)

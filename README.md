@@ -19,6 +19,40 @@ Each run replaces `profiles.csv` and `profiles.png` beside the script. The CSV g
 
 The example applies 5 mm/h for 6 hours to a 1 m loam column with ET disabled. After 24 hours the simulated storage gain is 29.6608 mm and drainage is 0.3392 mm. Compare your run with the [water balance](examples/water_balance.txt) and [profiles](examples/profiles.csv). These illustrative inputs have not been calibrated against field measurements.
 
+## HYD 110 reports
+
+Download the full project. Keep reporting.py and both Excel templates beside run_model.py. No Excel installation is required to generate the reports. Close Results.xlsx before rerunning and save a copy if you want to keep a previous run.
+
+| Run | Excel report | Additional data |
+|---|---|---|
+| `python run_model.py` | [Single example](examples/Results.xlsx) | stress.csv contains daily increments. management.csv includes cumulative hours and first day of stress. |
+| `python compare_month.py` | [All 27 treatments](examples/month/Results.xlsx) | [Daily increments](examples/month/stress.csv), [cumulative records](examples/month/daily.csv), [root moisture](examples/month/root_zone.csv) and [final totals](examples/month/summary.csv) |
+
+The single run writes beside the script. The comparison writes in examples/month. Each workbook contains four sheets.
+
+- **Overview** has editable Excel charts for cumulative ET, stress hours and mean root-zone water content. Single runs show hourly samples plus the final partial hour. Monthly charts show the final values for each treatment. Case labels give model, interval in days and daily water budget in mm.
+- **Summary** gives water balance totals, maximum absolute profile balance error, first stress day and cumulative stress duration. A blank first day means no detected stress.
+- **Daily** gives water use within each day, uptake shortfall, reduction percentage, stress hours and end-of-day root conditions. An incomplete final day uses the simulated duration. Interval and budget columns are blank for custom single runs.
+- **Profiles** gives water content at each depth at requested times. Monthly snapshots are at days 0, 1, 7, 14, 21, 28 and 30.
+
+### Interpreting stress
+
+For FAO-56 and Feddes, daily transpiration reduction is 100 × (potential − actual root uptake) / potential root uptake. Soil evaporation is excluded. Uniform combines all ET in the root sink, so interpret its reduction and duration as an ET supply shortfall. Zero demand gives a blank percentage and no stress hours.
+
+An accepted solver step counts as stressed if root uptake falls at least 1% below positive demand. This reporting threshold filters small numerical differences. It does not change uptake. Add the actual durations of qualifying steps, including fractions of hours. Day 1 begins at hour zero. Even a brief episode counts for onset. Daily reduction includes all shortfalls, even those below the duration threshold. The irrigation_due flag uses management allowable depletion independently. Feddes can register early stress after wetting because it also limits uptake in very wet soil.
+
+### Compare treatments visually
+
+[Root-zone moisture](examples/month/root_zone.png) and [cumulative ET](examples/month/comparison.png) compare all budgets on each panel. Root moisture uses hourly and event-boundary samples. ET uses end-of-day totals. Run `python plot_month.py` to redraw these curves from the CSV files.
+
+The batch run also generates three depth–time figures with one shared moisture scale across all 27 panels. Rows compare uptake methods, columns compare irrigation budgets, and the dashed line marks the 60 cm root boundary. Run the batch again to regenerate contours from the solver history.
+
+[Daily](examples/month/moisture_1d.png) · [Every two days](examples/month/moisture_2d.png) · [Weekly](examples/month/moisture_7d.png)
+
+![Daily irrigation soil moisture by model and budget](examples/month/moisture_1d.png)
+
+Use `python test_reports.py` to verify the supplied workbooks and daily stress totals.
+
 ## 30-day deficit irrigation experiment
 
 Run one of these commands from the project folder. The optional workbook path lets you keep the original 24-hour example unchanged.
