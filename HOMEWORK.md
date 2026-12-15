@@ -1,0 +1,163 @@
+# HYD 110 — Irrigation Systems and Water Management | UC Davis
+
+Prof. Isaya Kisekka • UC Davis
+
+This teaching model intentionally simplifies vertical soil water flow.
+Work from a copy of Inputs.xlsx. Use a 1 m column, 100 cells, free drainage,
+zero rainfall and a 0.6 m root zone unless specified. Start irrigation at
+hour zero unless given other times. Enter times in hours and include zero
+and the final simulation hour. Clear unused events and output times.
+Run python run_model.py your_copy.xlsx and save results before the next run.
+Show calculations, label axes and units, and check the water balance.
+
+Soil inputs in order: residual and saturated water fractions, alpha (1/m),
+n and saturated conductivity (m/h). Adapted from Carsel and Parrish (1988).
+
+    Sandy loam    0.065   0.410   7.5   1.89   0.0442
+    Loam          0.078   0.430   3.6   1.56   0.0104
+    Clay loam     0.095   0.410   1.9   1.31   0.0026
+
+For Problems 1–4 set reference ET to zero. Define the wetting front as the
+deepest cell center where water content has increased by at least 0.01 m³/m³.
+Use management.csv for hourly and event samples and profiles.csv for depth
+profiles. For matched contour scales, use the same levels in every panel.
+For Problems 5, 6 and 8, python compare_month.py runs the treatment matrix.
+Use examples/month/summary.csv for totals, daily.csv for cumulative records,
+stress.csv for daily increments and root_zone.csv for root moisture.
+
+## Problem 1 — Infiltration and redistribution
+
+Use loam at initial head −1 m. Irrigate at 5 mm/h for 6 h. Request profiles
+at 0, 1, 3, 6, 12, 24 and 48 h.
+
+1. Calculate applied depth and plot water content against depth at each time.
+2. Plot moisture against time and depth. Estimate the front depth at hour 6.
+   Report when it first reaches 10, 20 and 30 cm, or indicate if unreached.
+   Explain how grid spacing and sampling frequency affect these estimates.
+3. Compare wetting and drying rates near the three depths. Why can the front
+   keep advancing after irrigation stops? Explain the roles of gravity and
+   matric pressure gradients during infiltration and redistribution.
+
+Optional extension: repeat with 25, 50, 100 and 200 cells. Compare wetting
+depth, drainage, balance error and runtime. Recommend a grid resolution.
+
+## Problem 2 — Soil texture and available water
+
+Test all three soils at initial head −1 m. Apply 2 mm/h for 15 h. Simulate
+72 h and save profiles at 0, 15, 24, 48 and 72 h.
+
+1. Compare initial moisture and storage. Why can equal head give different
+   storage? Plot profiles and compare maximum front depth and bottom drainage.
+2. Explain the effects of pore size and conductivity. Recommend an irrigation
+   strategy for each soil.
+3. Calculate field capacity and wilting point at 33 and 1500 kPa suction.
+   Use h = −suction/9.80665, m = 1 − 1/n and the retention equation
+   θ = θr + (θs − θr)[1 + (α|h|)^n]^(-m).
+4. Compute TAW = 1000(θFC − θWP)Zr in mm with Zr in metres and RAW = 0.5 TAW.
+   Starting at field capacity with equal crop demand, which soil would need
+   irrigation first? State assumptions. Repeat for sandy loam at 10 kPa
+   field capacity and explain how the estimate changes.
+
+## Problem 3 — Sprinkler application rate
+
+Use loam at initial head −1 m for 72 h. Compare 2 mm/h for 20 h, 5 mm/h
+for 8 h and 10 mm/h for 4 h.
+
+1. Verify equal applied depths. Plot profiles at shutoff and exactly 24 h
+   after each shutoff. Explain differences in distribution and front depth.
+2. At 72 h compare storage in the upper 0.6 m, its gain as a percentage of
+   applied water, net drainage below roots and drainage below 1 m.
+3. Does a higher rate necessarily increase deep percolation? Recommend a rate
+   for a shallow-rooted crop. What additional processes would you need to
+   assess surface ponding and runoff?
+
+## Problem 4 — Continuous versus pulse irrigation
+
+Use sandy loam at initial head −2 m with 0.4 m roots for 72 h. Apply
+5 mm/h in each treatment. Compare one 8 h event, two 4 h events starting
+at hours 0 and 12, and four 2 h events starting at hours 0, 6, 12 and 18.
+
+1. Verify each schedule supplies 40 mm. Compare profiles at 24, 48 and 72 h
+   and depth–time contours on a common scale. Find maximum wetting depths.
+2. Calculate storage gain and retention = 100 × root storage gain / irrigation
+   at each time. Which strategy minimizes net loss below the root zone?
+3. Explain whether pulsing improved retention and why. Discuss how lateral
+   spreading around drip emitters limits a one-dimensional interpretation.
+
+## Problem 5 — Irrigation frequency and deficit irrigation
+
+Model processing tomatoes on loam for 30 days (720 h). Initial head is
+−1.5 m. Use Feddes with the supplied heads, uniform roots, ET₀ = 6 mm/day,
+Kcb = 0.90, Ke = 0.15 and management allowable depletion = 0.50.
+Irrigate at 6 mm/h. T1–T3 replace 100% of potential ET (189 mm total).
+T4–T6 replace 50% (94.5 mm total). Within each group use daily, alternate-day
+and weekly irrigation in that order. Apply each interval's allocation at its
+start. The last weekly event on day 29 covers two days.
+
+1. Calculate daily potential ET and all event durations. Check the totals.
+2. Compare six moisture contours and plot cumulative actual and potential ET.
+   Calculate ET deficit = 100 × (1 − actual ET / potential ET).
+3. Find the first day each treatment reaches the depletion trigger, if any.
+   State your sampling interval. Compare with the first stress day. For
+   hourly precision, use individual runs and the irrigation_due flag.
+4. Which strategy maximizes transpiration? Explain why halving irrigation
+   may reduce ET by less than half. Would storage sustain this strategy for
+   a full season? Support your answer with water balance evidence.
+
+## Problem 6 — Root-zone water balance and irrigation performance
+
+Use T1–T6 from Problem 5. The root boundary is 0.6 m and the profile ends
+at 1 m. Positive net flux is downward.
+
+1. Calculate initial and final root storage using S = 1000 Σ θi Δzi with
+   rooted thickness in metres. Use the day 0 and day 30 profiles.
+2. Tabulate irrigation, potential and actual ET, transpiration, evaporation,
+   initial and final S, ΔS, net drainage below roots and bottom drainage
+   in mm for all treatments. Check ET against its two components.
+3. Check I + P − ETa − Droot = ΔS. Explain why net root drainage inferred
+   from this equation cannot independently verify conservation. Check
+   the whole profile separately using integrated bottom flux.
+4. Calculate apparent efficiency = 100 × (ΔS + ETa) / I. How could it
+   exceed 100%? Explain negative net root drainage and why drainage at the
+   two depths can differ. Distinguish irrigation savings from reductions
+   in consumptive water use in California.
+
+## Problem 7 — Irrigation capacity and limited water supply
+
+Design a 30-day schedule for 40 ha of processing tomatoes in the Sacramento
+Valley. Use sandy loam, initial head −1.5 m, Feddes defaults, ET₀ = 7 mm/day,
+Kcb = 0.95 and Ke = 0.15. Water is applied uniformly over the entire field.
+Available flow is 60 L/s for at most 18 h each day. The 30-day allocation
+is 60,000 m³. Start with a copy of the 30-day workbook and update the soil,
+crop inputs and events for each design.
+
+1. Compute maximum rate R = 0.36 Q/A in mm/h for Q in L/s and A in ha.
+   Calculate daily and monthly crop demand in mm and m³ (1 mm over 1 ha
+   equals 10 m³). Determine required operating hours at peak demand.
+2. Evaluate hydraulic capacity and water allocation separately. What fraction
+   of potential ET can the allocation supply?
+3. Develop and simulate three feasible schedules. Demonstrate compliance
+   with both limits. Compare actual ET, transpiration, depletion, net root
+   drainage, soil evaporation, bottom drainage and hours of stress.
+4. Write a one-page recommendation to the grower with numerical evidence,
+   operating instructions, tradeoffs and model limitations.
+
+## Problem 8 — Comparing root water uptake models
+
+Use the daily treatments T1 and T4 from Problem 5. Run each with Uniform
+(Kc = 1.05), FAO-56 (p = 0.5) and Feddes (supplied heads and exponent 0).
+Use Kcb = 0.90 and Ke = 0.15 for both dual-coefficient methods.
+
+1. Describe each uptake equation and its physical assumptions. Contrast
+   root-zone depletion with local pressure head as a measure of stress.
+2. Plot cumulative actual ET, average root-zone moisture and depth–time
+   moisture contours. Compare models at each irrigation level.
+3. Compute 100 × (ET_FAO56 − ET_Feddes) / ET_Feddes for each treatment.
+   Explain why Uniform cannot separate evaporation from transpiration.
+4. Compare first stress day and stress hours. A step counts when uptake
+   falls at least 1% below positive demand. Uniform measures combined ET
+   shortfall. Could wet conditions trigger Feddes stress? Use your plots.
+5. Recommend a method for routine scheduling, deficit irrigation research,
+   waterlogging studies and preliminary design. Justify each choice.
+6. Can simulations alone establish accuracy? Propose field measurements
+   that would distinguish the models and explain how you would use them.

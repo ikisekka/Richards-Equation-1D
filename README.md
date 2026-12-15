@@ -10,6 +10,18 @@ Simulate vertical soil water flow during and after irrigation or rainfall. The P
 
 ![Example soil profiles at six times](examples/profiles.png)
 
+## HYD 110 homework
+
+[Read all eight problems](HOMEWORK.md) or display them directly from the script. These commands use only Python and leave your workbook and results untouched.
+
+```sh
+python run_model.py --homework
+python run_model.py --homework 5
+python run_model.py --homework all
+```
+
+The first command lists the problems. Replace 5 with any number from 1 to 8 to view a single problem. To refresh the handout after editing the questions, run `python run_model.py --homework all > HOMEWORK.md` in a UTF-8 shell.
+
 ## Run the example
 
 Choose **Code → Download ZIP** and extract the folder. Open a terminal in the folder containing `Inputs.xlsx` and `run_model.py`. With Python 3 installed, run
