@@ -2,6 +2,10 @@
 
 Developed by Prof. Isaya Kisekka, UC Davis
 
+> **Teaching disclaimer**
+>
+> This repository was developed for **HYD 110 – Irrigation Systems and Water Management** at UC Davis. The model is intentionally simplified for teaching purposes.
+
 Simulate vertical soil water flow during and after irrigation or rainfall. The Python solver reads an Excel workbook and produces water content and pressure head profiles.
 
 ![Example soil profiles at six times](examples/profiles.png)
