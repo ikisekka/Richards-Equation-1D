@@ -11,7 +11,7 @@ import numpy as np
 from openpyxl import load_workbook
 
 folder = Path(__file__).resolve().parent
-destination = folder / 'examples/month'
+destination = folder / 'Results/month'
 
 
 def trial(case):

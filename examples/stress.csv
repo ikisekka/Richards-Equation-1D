@@ -1,2 +1,2 @@
 model,interval_days,daily_budget_mm,day,duration_h,irrigation_mm,rain_mm,ET_demand_mm,actual_ET_mm,potential_uptake_mm,root_uptake_mm,evaporation_mm,shortfall_mm,reduction_pct,stress_h,cumulative_stress_h,mean_theta,depletion_mm,irrigation_due
-Uniform,,,1,24,30.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,,0.0,0.0,0.3226455725316996,0,0
+Uniform,,,1,6,0.0,2.0,0.0,0.0,0.0,0.0,0.0,0.0,,0.0,0.0,0.24532377421671414,0,0

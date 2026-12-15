@@ -81,7 +81,7 @@ def compare(out, results):
 
 
 if __name__ == '__main__':
-    out = Path(__file__).resolve().parent/'examples/month'
+    out = Path(__file__).resolve().parent/'Results/month'
     with (out/'daily.csv').open() as f:
         data = list(csv.DictReader(f))
     trends(out, data)

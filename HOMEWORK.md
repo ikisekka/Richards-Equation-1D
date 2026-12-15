@@ -3,11 +3,13 @@
 Prof. Isaya Kisekka • UC Davis
 
 This teaching model intentionally simplifies vertical soil water flow.
-Work from a copy of Inputs.xlsx. Use a 1 m column, 100 cells, free drainage,
+Use the supplied weekly workbooks. Use a 1 m column, 100 cells, free drainage,
 zero rainfall and a 0.6 m root zone unless specified. Start irrigation at
 hour zero unless given other times. Enter times in hours and include zero
 and the final simulation hour. Clear unused events and output times.
-Run python run_model.py your_copy.xlsx and save results before the next run.
+Run python run_model.py --run-homework N from the project folder.
+Replace N with your week number. Results go to a new Results/HWNN folder
+for each run. Use the submission template in homework/HWNN.
 Show calculations, label axes and units, and check the water balance.
 
 Soil inputs in order: residual and saturated water fractions, alpha (1/m),
@@ -21,11 +23,30 @@ For Problems 1–4 set reference ET to zero. Define the wetting front as the
 deepest cell center where water content has increased by at least 0.01 m³/m³.
 Use management.csv for hourly and event samples and profiles.csv for depth
 profiles. For matched contour scales, use the same levels in every panel.
-For Problems 5, 6 and 8, python compare_month.py runs the treatment matrix.
-Use examples/month/summary.csv for totals, daily.csv for cumulative records,
-stress.csv for daily increments and root_zone.csv for root moisture.
+For HW 5, 6 and 8, T1 and T4 are daily, T2 and T5 alternate days, and
+T3 and T6 weekly. Use summary.csv for totals and each treatment's
+management.csv for cumulative records and stress.csv for daily increments.
 
-## Problem 1 — Infiltration and redistribution
+## HW 0 — Installation and orientation (ungraded)
+
+Download and extract the full project. Open a terminal in the directory
+containing run_model.py. Use Python 3.10 or newer.
+
+    python -m pip install -r requirements.txt
+    python run_model.py --run-homework 0
+
+On Windows you can use py instead of python. On macOS try python3.
+The starter uses rainfall only. Open Results/HW00, the newest run, then
+Orientation. Inspect Results.xlsx, moisture.png and balance.txt. Check
+that rain equals the applied rate times duration and that the absolute
+profile balance error stays below 0.001 mm. Run again and confirm that
+the earlier run still exists. No graded submission is required.
+
+**Workbook focus**
+
+Inspect the rainfall row and find the four sheets of Results.xlsx.
+
+## HW 1 — Infiltration and redistribution
 
 Use loam at initial head −1 m. Irrigate at 5 mm/h for 6 h. Request profiles
 at 0, 1, 3, 6, 12, 24 and 48 h.
@@ -41,7 +62,11 @@ at 0, 1, 3, 6, 12, 24 and 48 h.
 Optional extension: repeat with 25, 50, 100 and 200 cells. Compare wetting
 depth, drainage, balance error and runtime. Recommend a grid resolution.
 
-## Problem 2 — Soil texture and available water
+**Workbook focus**
+
+Review Simulation Settings B8 onward. For the optional grid test vary B6.
+
+## HW 2 — Soil texture and available water
 
 Test all three soils at initial head −1 m. Apply 2 mm/h for 15 h. Simulate
 72 h and save profiles at 0, 15, 24, 48 and 72 h.
@@ -58,7 +83,11 @@ Test all three soils at initial head −1 m. Apply 2 mm/h for 15 h. Simulate
    irrigation first? State assumptions. Repeat for sandy loam at 10 kPa
    field capacity and explain how the estimate changes.
 
-## Problem 3 — Sprinkler application rate
+**Workbook focus**
+
+Compare Soil Properties B5–B9. Duplicate Sandy_loam.xlsx as Sandy_10.xlsx and set B11 to 10 for the sensitivity test.
+
+## HW 3 — Sprinkler application rate
 
 Use loam at initial head −1 m for 72 h. Compare 2 mm/h for 20 h, 5 mm/h
 for 8 h and 10 mm/h for 4 h.
@@ -71,7 +100,11 @@ for 8 h and 10 mm/h for 4 h.
    for a shallow-rooted crop. What additional processes would you need to
    assess surface ponding and runoff?
 
-## Problem 4 — Continuous versus pulse irrigation
+**Workbook focus**
+
+Check rate and duration in Irrigation and Rainfall B5:C5. Compare times relative to shutoff.
+
+## HW 4 — Continuous versus pulse irrigation
 
 Use sandy loam at initial head −2 m with 0.4 m roots for 72 h. Apply
 5 mm/h in each treatment. Compare one 8 h event, two 4 h events starting
@@ -84,7 +117,11 @@ at hours 0 and 12, and four 2 h events starting at hours 0, 6, 12 and 18.
 3. Explain whether pulsing improved retention and why. Discuss how lateral
    spreading around drip emitters limits a one-dimensional interpretation.
 
-## Problem 5 — Irrigation frequency and deficit irrigation
+**Workbook focus**
+
+Inspect the event rows in A5:D8. Verify total depth before comparing pulses.
+
+## HW 5 — Irrigation frequency and deficit irrigation
 
 Model processing tomatoes on loam for 30 days (720 h). Initial head is
 −1.5 m. Use Feddes with the supplied heads, uniform roots, ET₀ = 6 mm/day,
@@ -104,7 +141,11 @@ start. The last weekly event on day 29 covers two days.
    may reduce ET by less than half. Would storage sustain this strategy for
    a full season? Support your answer with water balance evidence.
 
-## Problem 6 — Root-zone water balance and irrigation performance
+**Workbook focus**
+
+Check event times and the last weekly allocation. Leave crop settings fixed.
+
+## HW 6 — Root-zone water balance and irrigation performance
 
 Use T1–T6 from Problem 5. The root boundary is 0.6 m and the profile ends
 at 1 m. Positive net flux is downward.
@@ -122,14 +163,18 @@ at 1 m. Positive net flux is downward.
    two depths can differ. Distinguish irrigation savings from reductions
    in consumptive water use in California.
 
-## Problem 7 — Irrigation capacity and limited water supply
+**Workbook focus**
+
+Reuse HW 5 results or run these independent copies. Use Profiles and management.csv to audit storage.
+
+## HW 7 — Irrigation capacity and limited water supply
 
 Design a 30-day schedule for 40 ha of processing tomatoes in the Sacramento
 Valley. Use sandy loam, initial head −1.5 m, Feddes defaults, ET₀ = 7 mm/day,
 Kcb = 0.95 and Ke = 0.15. Water is applied uniformly over the entire field.
 Available flow is 60 L/s for at most 18 h each day. The 30-day allocation
-is 60,000 m³. Start with a copy of the 30-day workbook and update the soil,
-crop inputs and events for each design.
+is 60,000 m³. Adapt the weekly starter workbook for three designs. Check the supplied
+rate independently and adjust event start times and durations.
 
 1. Compute maximum rate R = 0.36 Q/A in mm/h for Q in L/s and A in ha.
    Calculate daily and monthly crop demand in mm and m³ (1 mm over 1 ha
@@ -142,7 +187,11 @@ crop inputs and events for each design.
 4. Write a one-page recommendation to the grower with numerical evidence,
    operating instructions, tradeoffs and model limitations.
 
-## Problem 8 — Comparing root water uptake models
+**Workbook focus**
+
+Replace Starter.xlsx with three copies named A.xlsx, B.xlsx and C.xlsx. Design the events in A5:D34. Delete unused event values. Keep a backup outside this folder.
+
+## HW 8 — Comparing root water uptake models
 
 Use the daily treatments T1 and T4 from Problem 5. Run each with Uniform
 (Kc = 1.05), FAO-56 (p = 0.5) and Feddes (supplied heads and exponent 0).
@@ -161,3 +210,7 @@ Use Kcb = 0.90 and Ke = 0.15 for both dual-coefficient methods.
    waterlogging studies and preliminary design. Justify each choice.
 6. Can simulations alone establish accuracy? Propose field measurements
    that would distinguish the models and explain how you would use them.
+
+**Workbook focus**
+
+Compare Crop and Evapotranspiration B6 and B10:B18 at matched irrigation depths.

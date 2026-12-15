@@ -13,11 +13,13 @@ COURSE = "HYD 110 — Irrigation Systems and Water Management | UC Davis"
 GUIDE = """Prof. Isaya Kisekka • UC Davis
 
 This teaching model intentionally simplifies vertical soil water flow.
-Work from a copy of Inputs.xlsx. Use a 1 m column, 100 cells, free drainage,
+Use the supplied weekly workbooks. Use a 1 m column, 100 cells, free drainage,
 zero rainfall and a 0.6 m root zone unless specified. Start irrigation at
 hour zero unless given other times. Enter times in hours and include zero
 and the final simulation hour. Clear unused events and output times.
-Run python run_model.py your_copy.xlsx and save results before the next run.
+Run python run_model.py --run-homework N from the project folder.
+Replace N with your week number. Results go to a new Results/HWNN folder
+for each run. Use the submission template in homework/HWNN.
 Show calculations, label axes and units, and check the water balance.
 
 Soil inputs in order: residual and saturated water fractions, alpha (1/m),
@@ -31,9 +33,9 @@ For Problems 1–4 set reference ET to zero. Define the wetting front as the
 deepest cell center where water content has increased by at least 0.01 m³/m³.
 Use management.csv for hourly and event samples and profiles.csv for depth
 profiles. For matched contour scales, use the same levels in every panel.
-For Problems 5, 6 and 8, python compare_month.py runs the treatment matrix.
-Use examples/month/summary.csv for totals, daily.csv for cumulative records,
-stress.csv for daily increments and root_zone.csv for root moisture."""
+For HW 5, 6 and 8, T1 and T4 are daily, T2 and T5 alternate days, and
+T3 and T6 weekly. Use summary.csv for totals and each treatment's
+management.csv for cumulative records and stress.csv for daily increments."""
 
 HOMEWORK = (
 """Infiltration and redistribution
@@ -117,7 +119,8 @@ start. The last weekly event on day 29 covers two days.
 
 """Root-zone water balance and irrigation performance
 
-Use T1–T6 from Problem 5. The root boundary is 0.6 m and the profile ends
+Use the six supplied HW 6 workbooks or reuse the HW 5 runs. T1–T3 replace
+100% of demand and T4–T6 replace 50% over 30 days. The root boundary is 0.6 m and the profile ends
 at 1 m. Positive net flux is downward.
 
 1. Calculate initial and final root storage using S = 1000 Σ θi Δzi with
@@ -139,8 +142,8 @@ Design a 30-day schedule for 40 ha of processing tomatoes in the Sacramento
 Valley. Use sandy loam, initial head −1.5 m, Feddes defaults, ET₀ = 7 mm/day,
 Kcb = 0.95 and Ke = 0.15. Water is applied uniformly over the entire field.
 Available flow is 60 L/s for at most 18 h each day. The 30-day allocation
-is 60,000 m³. Start with a copy of the 30-day workbook and update the soil,
-crop inputs and events for each design.
+is 60,000 m³. Adapt the weekly starter workbook for three designs. Check the supplied
+rate independently and adjust event start times and durations.
 
 1. Compute maximum rate R = 0.36 Q/A in mm/h for Q in L/s and A in ha.
    Calculate daily and monthly crop demand in mm and m³ (1 mm over 1 ha
@@ -155,7 +158,9 @@ crop inputs and events for each design.
 
 """Comparing root water uptake models
 
-Use the daily treatments T1 and T4 from Problem 5. Run each with Uniform
+Use the supplied 30-day loam cases. T1 applies 6.3 mm/day and T4 applies
+3.15 mm/day at 6 mm/h. ET₀ is 6 mm/day and initial head is −1.5 m.
+Run each with Uniform
 (Kc = 1.05), FAO-56 (p = 0.5) and Feddes (supplied heads and exponent 0).
 Use Kcb = 0.90 and Ke = 0.15 for both dual-coefficient methods.
 
@@ -175,13 +180,41 @@ Use Kcb = 0.90 and Ke = 0.15 for both dual-coefficient methods.
 )
 
 
+ORIENTATION = """Installation and orientation (ungraded)
+
+Download and extract the full project. Open a terminal in the directory
+containing run_model.py. Use Python 3.10 or newer.
+
+    python -m pip install -r requirements.txt
+    python run_model.py --run-homework 0
+
+On Windows you can use py instead of python. On macOS try python3.
+The starter uses rainfall only. Open Results/HW00, the newest run, then
+Orientation. Inspect Results.xlsx, moisture.png and balance.txt. Check
+that rain equals the applied rate times duration and that the absolute
+profile balance error stays below 0.001 mm. Run again and confirm that
+the earlier run still exists. No graded submission is required."""
+
+FOCUS = [
+    'Inspect the rainfall row and find the four sheets of Results.xlsx.',
+    'Review Simulation Settings B8 onward. For the optional grid test vary B6.',
+    'Compare Soil Properties B5–B9. Duplicate Sandy_loam.xlsx as Sandy_10.xlsx and set B11 to 10 for the sensitivity test.',
+    'Check rate and duration in Irrigation and Rainfall B5:C5. Compare times relative to shutoff.',
+    'Inspect the event rows in A5:D8. Verify total depth before comparing pulses.',
+    'Check event times and the last weekly allocation. Leave crop settings fixed.',
+    'Reuse HW 5 results or run these independent copies. Use Profiles and management.csv to audit storage.',
+    'Replace Starter.xlsx with three copies named A.xlsx, B.xlsx and C.xlsx. Design the events in A5:D34. Delete unused event values. Keep a backup outside this folder.',
+    'Compare Crop and Evapotranspiration B6 and B10:B18 at matched irrigation depths.',
+]
+
+
 def homework_text(choice):
-    titles = [f"{i}. {problem.splitlines()[0]}" for i, problem in enumerate(HOMEWORK, 1)]
+    titles = ["0. Installation and orientation"] + [f"{i}. {problem.splitlines()[0]}" for i, problem in enumerate(HOMEWORK, 1)]
     if choice == "list":
-        return COURSE + "\n\n" + "\n".join(titles) + "\n\nUse --homework 1 through 8, or --homework all."
-    numbers = range(1, len(HOMEWORK)+1) if choice == "all" else [int(choice)]
+        return COURSE + "\n\n" + "\n".join(titles) + "\n\nUse --homework 0 through 8, or --homework all."
+    numbers = range(0, len(HOMEWORK)+1) if choice == "all" else [int(choice)]
     return "\n\n".join([f"# {COURSE}", GUIDE] +
-                       [f"## Problem {i} — {HOMEWORK[i-1]}" for i in numbers])
+                       [f"## HW {i} — {(ORIENTATION, *HOMEWORK)[i]}\n\n**Workbook focus**\n\n{FOCUS[i]}" for i in numbers])
 
 
 workbook = Path(__file__).resolve().with_name("Inputs.xlsx")
@@ -191,9 +224,18 @@ if __name__ == "__main__":
     options = parser.add_mutually_exclusive_group()
     options.add_argument("workbook", nargs="?", type=Path, help="Excel input file")
     options.add_argument("--homework", nargs="?", const="list",
-                         choices=["list", "all"] + [str(i) for i in range(1, len(HOMEWORK)+1)],
+                         choices=["list", "all"] + [str(i) for i in range(0, len(HOMEWORK)+1)],
                          help="List problems or display a number or all questions and exit")
+    options.add_argument("--run-homework", type=int, choices=range(9), help="Run a weekly folder")
+    parser.add_argument("--case", help="Only run this workbook stem within the week")
+    parser.add_argument("--output", type=Path, help="Custom output folder for a single workbook")
     args = parser.parse_args()
+    if args.case and args.run_homework is None:
+        parser.error("--case requires --run-homework")
+    if args.run_homework is not None:
+        from weekly import run
+        run(args.run_homework, args.case)
+        raise SystemExit(0)
     if args.homework:
         print(homework_text(args.homework))
         raise SystemExit(0)
@@ -209,7 +251,11 @@ from scipy.linalg import solve_banded
 
 from openpyxl import load_workbook
 import os
-os.chdir(Path(__file__).resolve().parent)
+output_dir = Path(__file__).resolve().parent
+if __name__ == "__main__" and args.output:
+    output_dir = args.output.resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
+os.chdir(output_dir)
 book = load_workbook(workbook)
 
 # 2. Workbook interface
@@ -556,7 +602,7 @@ if __name__ == "__main__":
     fig, ax = plt.subplots(figsize=(9, 4.6), layout="constrained")
     # Extend end cells to the boundaries for a full-depth cross section.
     field = np.pad(history.T, ((1, 1), (0, 0)), mode="edge")
-    contour = ax.contourf(hours, np.r_[0, depths, DEPTH], field, 30, cmap="YlGnBu")
+    contour = ax.contourf(hours, np.r_[0, depths, DEPTH], field, np.linspace(0, max(.45, THETA_S), 46), cmap="YlGnBu")
     fig.colorbar(contour, ax=ax, label="Water content (m³/m³)")
     ax.axhline(root, ls="--", color="#e76529", label="Root depth")
     ax.plot(hours, series("wetting_front_m"), color="#81245a", label="Wetting front")

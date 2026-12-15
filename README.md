@@ -8,43 +8,55 @@ Developed by Prof. Isaya Kisekka, UC Davis
 
 Simulate vertical soil water flow during and after irrigation or rainfall. The Python solver reads an Excel workbook and produces water content and pressure head profiles.
 
-![Example soil profiles at six times](examples/profiles.png)
+## Start here for HYD 110
 
-## HYD 110 homework
-
-[Read all eight problems](HOMEWORK.md) or display them directly from the script. These commands use only Python and leave your workbook and results untouched.
-
-```sh
-python run_model.py --homework
-python run_model.py --homework 5
-python run_model.py --homework all
-```
-
-The first command lists the problems. Replace 5 with any number from 1 to 8 to view a single problem. To refresh the handout after editing the questions, run `python run_model.py --homework all > HOMEWORK.md` in a UTF-8 shell.
-
-## Run the example
-
-Choose **Code → Download ZIP** and extract the folder. Open a terminal in the folder containing `Inputs.xlsx` and `run_model.py`. With Python 3 installed, run
+Download **Code → Download ZIP**, extract the entire folder and open a terminal in the folder containing run_model.py. No programming experience is assumed. Install Python 3.10 or newer. On Windows you can replace `python` with `py`. On macOS or Linux you may need `python3`.
 
 ```sh
 python -m pip install -r requirements.txt
-python run_model.py
+python run_model.py --homework 0
+python run_model.py --run-homework 0
 ```
 
-Each run replaces `profiles.csv` and `profiles.png` beside the script. The CSV gives elapsed hours, cell depth (m), pressure head (m) and volumetric water content (m³/m³). The terminal reports cumulative water balance terms in mm.
+If your system manages Python packages, first create a virtual environment with `python -m venv .venv`. Activate it with `source .venv/bin/activate` on macOS/Linux or `.venv\Scripts\activate.bat` in Windows Command Prompt. Then run the commands above.
 
-The example applies 5 mm/h for 6 hours to a 1 m loam column with ET disabled. After 24 hours the simulated storage gain is 29.6608 mm and drainage is 0.3392 mm. Compare your run with the [water balance](examples/water_balance.txt) and [profiles](examples/profiles.csv). These illustrative inputs have not been calibrated against field measurements.
+### Weekly plan
 
-## HYD 110 reports
-
-Download the full project. Keep reporting.py and both Excel templates beside run_model.py. No Excel installation is required to generate the reports. Close Results.xlsx before rerunning and save a copy if you want to keep a previous run.
-
-| Run | Excel report | Additional data |
+| Week | Instructions | Report |
 |---|---|---|
-| `python run_model.py` | [Single example](examples/Results.xlsx) | stress.csv contains daily increments. management.csv includes cumulative hours and first day of stress. |
-| `python compare_month.py` | [All 27 treatments](examples/month/Results.xlsx) | [Daily increments](examples/month/stress.csv), [cumulative records](examples/month/daily.csv), [root moisture](examples/month/root_zone.csv) and [final totals](examples/month/summary.csv) |
+| 0 | [Orientation](homework/HW00/Instructions.md) | [Template](homework/HW00/Submission.md) |
+| 1 | [Movement after shutoff](homework/HW01/Instructions.md) | [Template](homework/HW01/Submission.md) |
+| 2 | [Available water](homework/HW02/Instructions.md) | [Template](homework/HW02/Submission.md) |
+| 3 | [Application intensity](homework/HW03/Instructions.md) | [Template](homework/HW03/Submission.md) |
+| 4 | [Pulse scheduling](homework/HW04/Instructions.md) | [Template](homework/HW04/Submission.md) |
+| 5 | [Deficit irrigation](homework/HW05/Instructions.md) | [Template](homework/HW05/Submission.md) |
+| 6 | [Conservation](homework/HW06/Instructions.md) | [Template](homework/HW06/Submission.md) |
+| 7 | [Design decision](homework/HW07/Instructions.md) | [Template](homework/HW07/Submission.md) |
+| 8 | [Model selection](homework/HW08/Instructions.md) | [Template](homework/HW08/Submission.md) |
 
-The single run writes beside the script. The comparison writes in examples/month. Each workbook contains four sheets.
+### How to complete a week
+
+1. Read the linked assignment or type `python run_model.py --homework 2`. Substitute your week number. Use `--homework` for the index or `--homework all` for the [full handout](HOMEWORK.md).
+2. Open the matching homework folder. Compare the supplied files with the requested conditions. Calculate quantities independently before checking the inputs. Change only the assigned fields and save. Keep backup copies outside the weekly folder.
+3. Run `python run_model.py --run-homework 2`. This runs every .xlsx case in HW02. To rerun one case use `python run_model.py --run-homework 2 --case Loam`. Long simulations can take several minutes. The terminal prints progress and the output location.
+4. Open the newest run inside Results/HW02. Each attempt has its own directory. Start with summary.csv and, for multiple treatments, comparison.png. Each case folder contains the exact input used, Results.xlsx, balance.txt, CSV files and figures. The depth plots use a common scale for the assigned soils.
+5. Copy the report template into your preferred editor. Answer all numbered questions. Each graded week uses 15 points for principles, 20 for calculations, 25 for simulations, 15 for figures and 25 for interpretation. Follow your instructor's submission directions.
+
+HW 0 is ungraded. HW 6 can reuse the results of HW 5 or run separately. For HW 7 create three schedules before running the comparison. For HW 8 the six supplied files change uptake assumptions while holding the daily irrigation budgets fixed.
+
+**Troubleshooting.** A missing module usually means the install and run commands used different Python environments. Use the same Python executable for both. If the workbook fails validation, inspect the sheet and cell mentioned in the error and enter numbers in input cells. Recover a fresh workbook by extracting that file again. Leave reporting.py and both Excel templates beside the script.
+
+### Example and advanced use
+
+The [orientation example](examples/Results.xlsx) uses two hours of rainfall without irrigation or ET. Compare its [water balance](examples/water_balance.txt) with the HW 0 output.
+
+![Rainfall example](examples/profiles.png)
+
+For independent experiments run `python run_model.py` with Inputs.xlsx or `python run_model.py my_inputs.xlsx --output my_results`. These commands write into the script directory or the specified output directory and can replace earlier results. Use the weekly commands for automatic run isolation.
+
+## Reading the reports
+
+Each workbook contains four sheets.
 
 - **Overview** has editable Excel charts for cumulative ET, stress hours and mean root-zone water content. Single runs show hourly samples plus the final partial hour. Monthly charts show the final values for each treatment. Case labels give model, interval in days and daily water budget in mm.
 - **Summary** gives water balance totals, maximum absolute profile balance error, first stress day and cumulative stress duration. A blank first day means no detected stress.
@@ -57,39 +69,9 @@ For FAO-56 and Feddes, daily transpiration reduction is 100 × (potential − ac
 
 An accepted solver step counts as stressed if root uptake falls at least 1% below positive demand. This reporting threshold filters small numerical differences. It does not change uptake. Add the actual durations of qualifying steps, including fractions of hours. Day 1 begins at hour zero. Even a brief episode counts for onset. Daily reduction includes all shortfalls, even those below the duration threshold. The irrigation_due flag uses management allowable depletion independently. Feddes can register early stress after wetting because it also limits uptake in very wet soil.
 
-### Compare treatments visually
+### Optional 30-day comparison
 
-[Root-zone moisture](examples/month/root_zone.png) and [cumulative ET](examples/month/comparison.png) compare all budgets on each panel. Root moisture uses hourly and event-boundary samples. ET uses end-of-day totals. Run `python plot_month.py` to redraw these curves from the CSV files.
-
-The batch run also generates three depth–time figures with one shared moisture scale across all 27 panels. Rows compare uptake methods, columns compare irrigation budgets, and the dashed line marks the 60 cm root boundary. Run the batch again to regenerate contours from the solver history.
-
-[Daily](examples/month/moisture_1d.png) · [Every two days](examples/month/moisture_2d.png) · [Weekly](examples/month/moisture_7d.png)
-
-![Daily irrigation soil moisture by model and budget](examples/month/moisture_1d.png)
-
-Use `python test_reports.py` to verify the supplied workbooks and daily stress totals.
-
-## 30-day deficit irrigation experiment
-
-Run one of these commands from the project folder. The optional workbook path lets you keep the original 24-hour example unchanged.
-
-```sh
-python run_model.py examples/month/Deficit_50.xlsx
-python run_model.py examples/month/Full_100.xlsx
-```
-
-Both [deficit](examples/month/Deficit_50.xlsx) and [full](examples/month/Full_100.xlsx) workbooks use daily irrigation and Feddes uptake. Change B10 on the crop sheet to compare methods. Each command replaces the standard result files beside the script. Save them between runs. The updated template accommodates 30 events. The solver also reads additional rows in columns A–D.
-
-For all 27 combinations use the supplied unmodified Inputs.xlsx and run
-
-```sh
-python compare_month.py
-python plot_month.py
-```
-
-The first script sets the treatments in memory. It writes [day 30 totals](examples/month/summary.csv) and [daily records](examples/month/daily.csv). Day 0 is the initial state. Each later row represents the end of that day, before the next irrigation. Water flux totals are cumulative. Subtract successive values to obtain daily depths. The second script redraws the comparison below.
-
-![Cumulative actual and potential evapotranspiration by treatment](examples/month/comparison.png)
+For an independent comparison run `python compare_month.py` using the default Inputs.xlsx. The 27 scenarios combine three methods, three frequencies and three budgets. Monthly results are generated locally in Results/month. This command replaces previous monthly files. Run `python plot_month.py` to redraw the ET and moisture curves. Run `python test_reports.py` to verify the orientation report and any generated monthly reports.
 
 The example represents a 1 m loam profile with a 0.6 m rooting depth and a uniform initial pressure head of −1.5 m. No rain falls. With ET₀ of 6 mm/day and Kc of 1.05 (Kcb 0.90 plus Ke 0.15), potential ET is 6.3 mm/day or 189 mm over 720 hours.
 

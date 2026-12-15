@@ -8,3 +8,6 @@ __pycache__/
 /moisture.png
 /Results.xlsx
 /stress.csv
+
+/Results/
+~$*.xlsx
