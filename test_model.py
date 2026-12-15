@@ -4,6 +4,8 @@ import run_model as m
 
 
 def check(hours, events, root, head, et, cells=100):
+    m.method = "Uniform"
+    m.evap_rate = 0.0
     m.TIMES = list(range(0, hours+1, 12))
     m.events = events
     m.root, m.INITIAL_HEAD, m.et = root, head, et/24

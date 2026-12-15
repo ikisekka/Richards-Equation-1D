@@ -70,8 +70,7 @@ for i in range(5,25):
 
 # 5. Prescribed evapotranspiration
 # Convert daily crop demand to mm/h. The same rate applies day and night.
-# Extraction is capped at wilting in each cell. The cap is a simplified
-# supply constraint without gradual physiological stress response.
+# Start with Uniform. Section 8 sets the dual coefficients for other methods.
 et0,kc,root=[read(crop,f'B{i}') for i in range(5,8)]
 et=et0*kc/24
 validate(min(et0,kc)>=0 and 0<root<=DEPTH,'Check crop settings')
@@ -106,10 +105,8 @@ def step(old, dz, dt, inflow, sealed=False):
     # Only the current head estimate changes during the 50 iterations.
     h = old.copy()
     previous = hydraulic(old)[0]
-    # Limit each cell to water above wilting at the start of this step.
-    # Do not redistribute unmet demand to other cells. This simple cap
-    # avoids extracting water indefinitely during long dry periods.
-    uptake = np.minimum(sink, np.maximum(previous-wp, 0)/dt)
+    uptake, evaporation = extraction(old, previous, dt)
+    inflow -= evaporation
     for _ in range(50):
         theta, capacity, k = hydraulic(h)
         # Average neighboring conductivities at each interior face. The unit
@@ -124,7 +121,7 @@ def step(old, dz, dt, inflow, sealed=False):
         # Accept only when every cell closes its balance to within 1e-10.
         residual = theta - previous + dt*uptake + dt*np.diff(q)/dz
         if np.max(np.abs(residual)) < 1e-10:
-            return h, bottom, 1000*dt*dz*np.sum(uptake)
+            return h, bottom, 1000*dt*dz*np.sum(uptake), 1000*dt*evaporation
 
         # Freeze K and solve for the pressure correction in banded storage.
         # A cell exchanges water only with its two neighbors. These couplings
@@ -162,6 +159,64 @@ taw = 1000*root*(fc-wp)
 trigger = mad*taw
 # Partial cells contribute only the thickness lying above the root boundary.
 weights = np.clip(root - np.arange(CELLS)*dz, 0, dz)
+
+
+# Select the formulation once per workbook. The original sheet ended at B9.
+method = book[crop]["B10"].value
+if method is None and book[crop]["A10"].value is None:
+    method = "Uniform"
+validate(method in ("Uniform", "FAO-56", "Feddes"), "Choose an uptake method in B10")
+evap_rate = 0.0
+if method != "Uniform":
+    kcb, ke = read(crop, "B11"), read(crop, "B12")
+    validate(min(kcb, ke) >= 0, "Kcb and Ke must be nonnegative")
+    evap_rate = et0*ke/24
+    et = et0*(kcb+ke)/24
+    # Potential transpiration per cell volume (1/h), integrating to Kcb ET0.
+    sink = et0*kcb/24000 * weights/(root*dz)
+if method == "FAO-56":
+    p = read(crop, "B13")
+    validate(0 <= p < 1, "FAO-56 requires 0 <= p < 1")
+if method == "Feddes":
+    heads = [read(crop, f"B{i}") for i in range(14, 18)]
+    validate(0 >= heads[0] > heads[1] > heads[2] > heads[3],
+             "Feddes pressure heads in m must satisfy 0 >= h1 > h2 > h3 > h4")
+    exponent = read(crop, "B18")
+    validate(exponent >= 0, "Root density exponent must be nonnegative")
+    # Integrate beta proportional to (1-z/root)^exponent over each cell.
+    # The fractions sum to one even when the last rooted cell is partial.
+    edges = np.arange(CELLS+1)*dz
+    fractions = -np.diff(np.maximum(0, 1-edges/root)**(exponent+1))
+    sink = et0*kcb/24000 * fractions/dz
+
+
+def fao_stress(depletion, capacity, fraction):
+    """FAO-56 Ks is one until RAW and declines to zero at TAW."""
+    return np.clip((capacity-depletion)/((1-fraction)*capacity), 0, 1)
+
+
+def feddes_stress(head, limits):
+    """Interpolate from dry to wet. Uptake ceases at both extremes."""
+    return np.interp(head, limits[::-1], [0., 1., 1., 0.])
+
+
+def extraction(head, water, dt):
+    """Use the last accepted state. Return root sink (1/h) and evaporation (m/h)."""
+    demand = sink
+    floor = wp
+    if method == "FAO-56":
+        depletion = 1000*(root*fc-weights.dot(water))
+        demand = sink*fao_stress(depletion, taw, p)
+    elif method == "Feddes":
+        demand = sink*feddes_stress(head, heads)
+        floor = hydraulic(heads[-1])[0]
+
+    # Cap uptake locally. Unused demand is not reassigned to wetter roots.
+    uptake = np.minimum(demand, np.maximum(water-floor, 0)/dt)
+    # Evaporation leaves through the top face. Reserve root extraction first
+    # so the two processes cannot remove the same stored water twice.
+    supply = max(0., (water[0]-wp)/dt-uptake[0])*dz
+    return uptake, min(evap_rate/1000, supply)
 
 
 def diagnostics(t, water, initial, z, drained, actual):
@@ -206,7 +261,7 @@ def simulate():
     h = np.full(CELLS, INITIAL_HEAD, dtype=float)
     initial = hydraulic(h)[0]
     profiles, rows, history = [], [], []
-    t = drained = actual = 0.0
+    t = drained = actual = evaporated = 0.0
     dt = 0.01
     # Include hourly values and event boundaries for the management graphs.
     edges = [v for event in events for v in event[:2] if v <= TIMES[-1]]
@@ -225,8 +280,9 @@ def simulate():
                 if dt < 1e-7:
                     raise RuntimeError(f"Failed to converge at {t:g} h. Check inputs.")
                 continue
-            h, outflow, extracted = result
-            actual += extracted
+            h, outflow, extracted, surface_loss = result
+            evaporated += surface_loss
+            actual += extracted + surface_loss
             # Integrate the accepted bottom flux in mm. Grow the proposed time
             # step by 25 percent after success, up to 0.05 h (3 minutes).
             drained += outflow*delta*1000
@@ -234,6 +290,10 @@ def simulate():
             dt = min(0.05, dt*1.25)
         theta = hydraulic(h)[0]
         rows.append(diagnostics(target, theta, initial, z, drained, actual))
+        rows[-1].update(uptake_model=method, root_uptake_mm=actual-evaporated,
+                        soil_evaporation_mm=evaporated,
+                        potential_root_uptake_mm=(et-evap_rate)*target,
+                        potential_evaporation_mm=evap_rate*target)
         history.append(theta)
         if target not in TIMES:
             continue
@@ -257,6 +317,7 @@ def simulate():
 if __name__ == "__main__":
     import matplotlib.pyplot as plt
     import csv
+    print("Root uptake model", method)
     profiles, rows, history = simulate()
     with open("management.csv", "w", newline="") as output:
         writer = csv.DictWriter(output, fieldnames=rows[0].keys(), lineterminator="\n")
@@ -326,4 +387,5 @@ if __name__ == "__main__":
             ax.legend(fontsize=8, ncol=2)
         ax.set(title=title, xlabel="Time (h)", xlim=(0, hours[-1]))
         ax.grid(alpha=.2)
+    fig.suptitle(f"Root uptake model • {method}")
     fig.savefig("management.png", dpi=200)

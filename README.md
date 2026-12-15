@@ -21,7 +21,7 @@ The example applies 5 mm/h for 6 hours to a 1 m loam column with ET disabled. Af
 
 ## Change inputs
 
-Edit blue cells using numeric values and save the workbook before running again. Keep the sheet names and cell positions unchanged.
+Edit blue cells using numbers and the B10 dropdown and save the workbook before running again. Keep the sheet names and cell positions unchanged.
 
 | Worksheet | Inputs |
 |---|---|
@@ -31,11 +31,29 @@ Edit blue cells using numeric values and save the workbook before running again.
 | Crop and Evapotranspiration | Reference ET (mm/day), crop coefficient and root depth (m). Set reference ET to zero to disable extraction. |
 | Simulation Settings | Depth (m), cell count and increasing output hours starting at zero. The last time ends the run. |
 
+## Select root water uptake
+
+In **Crop and Evapotranspiration**, select a model from **B10**, enter a positive daily ET₀ in B5 and save. Run `python run_model.py` again. The example defaults to zero ET, so changing B10 alone will leave its profiles unchanged. Old workbooks without the selector use Uniform.
+
+| B10 | Potential root demand | Stress and distribution |
+|---|---|---|
+| Uniform | Kc (B6) × ET₀ | Uniform roots, local wilting cutoff. Reproduces the original lumped ET sink with zero separate evaporation. |
+| FAO-56 | Kcb (B11) × ET₀ | Uniform roots. A single root-zone stress coefficient Ks reduces transpiration. |
+| Feddes | Kcb (B11) × ET₀ | Each cell responds to its own pressure head and root density. |
+
+**FAO-56.** Enter depletion fraction p in B13. Readily available water is p × TAW. Ks is (TAW − depletion) / ((1 − p) × TAW), clipped to [0, 1]. B9 controls the management alert independently. A further local wilting limit prevents over-extraction. This implements the FAO-56 stress equation with prescribed coefficients. It does not calculate a dynamic surface evaporation coefficient.
+
+**Feddes.** B14–B17 are negative pressure heads in metres, ordered h1 > h2 > h3 > h4. Uptake is zero at saturation through h1, rises linearly to full uptake at h2, stays maximal through h3 and falls linearly to zero at h4. Local extraction cannot draw water below the h4 water content. The fixed example heads (−0.1, −0.25, −4, −150 m) require crop-specific calibration. B18 sets the exponent of normalized root density proportional to (1 − depth/root depth)^exponent. Zero gives uniform density. Positive values place more roots near the surface.
+
+**Evaporation and accounting.** For both dual-coefficient methods, Ke (B12) × ET₀ is a separate surface demand. Evaporation is subtracted from the upper boundary flux and limited by top-cell water above wilting after reserving uptake. This approximation depends on grid spacing. Stress and supply are evaluated at the beginning of each accepted step. Roots do not compensate for unmet demand in other cells.
+
+**Compare treatments.** Try B5 = 5 mm/day, Kc = 1, Kcb = 0.85 and Ke = 0.15. These give equal total potential ET across methods. Compare the cumulative root_uptake_mm and soil_evaporation_mm columns in management.csv with their potential values and actual_ET_mm. Save each run before switching methods. Run `python test_uptake.py` with the supplied example workbook for selection, stress and mass balance checks.
+
 ## Method and assumptions
 
 Depth and flux increase downward. The mixed form is `∂θ/∂t = −∂q/∂z − S`, with `q = K(h)(1 − ∂h/∂z)`. The solver uses van Genuchten–Mualem hydraulic functions, finite volumes, backward Euler time integration and modified Picard iterations. Failed steps are retried at half the time step.
 
-The soil is homogeneous with free drainage at the base. All supplied water infiltrates. The model omits ponding and runoff. Extraction S distributes constant ET₀ × Kc uniformly over the root zone with uptake limited by the water above wilting in each cell. Check grid sensitivity and the suitability of these assumptions before interpreting results.
+The soil is homogeneous with free drainage at the base. All supplied water infiltrates. The model omits ponding and runoff. Extraction S follows the selected uptake model. Check grid sensitivity and the suitability of these assumptions before interpreting results.
 
 ## HYD 110 irrigation management
 
@@ -60,7 +78,7 @@ Older workbooks use the defaults for missing threshold cells. Choose positive su
 ![Irrigation management graphs](examples/management.png)
 
 - **Water accounting.** All depths accumulate from time zero unless they describe current storage. Infiltration equals irrigation plus rain. Storage integrates water content over the rooted thickness of every cell, including partial cells. Divide storage in mm by 1,000 times root depth in metres for mean volumetric water content.
-- **Crop water use.** Crop ET demand equals daily reference ET times Kc, distributed evenly over 24 hours. Simulated actual ET sums accepted extraction. Each step caps removal at water above wilting in each cell at the start of that step. Unmet demand is lost. This simple approximation omits progressive stress, uptake compensation and separate soil evaporation.
+- **Crop water use.** Daily demand is distributed evenly over 24 hours. Actual ET sums root uptake and soil evaporation. Unmet demand is not carried forward.
 - **Drainage.** Net root drainage equals infiltration minus actual ET minus the root storage change. Negative values indicate net upward flow. Bottom drainage integrates free drainage at the base. Water can remain between these two depths. The profile balance error uses the entire column.
 - **Irrigation performance.** Apparent efficiency is 100 × (root storage change + actual ET) / irrigation. Retention omits ET from the numerator. Both remain blank before irrigation and after any rainfall. Values outside 0–100% can reflect exchange with deeper soil or loss of initially stored water. These are diagnostic ratios, not measurements of application uniformity.
 - **Wetting front.** The deepest cell center meeting the increase threshold defines the front. Zero means no cell qualifies. Redistribution or drying can make the reported front retreat. The contour plot interpolates between samples.
