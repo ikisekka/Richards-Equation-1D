@@ -3,3 +3,6 @@
 __pycache__/
 .venv/
 ~$*.xlsx
+/management.csv
+/management.png
+/moisture.png

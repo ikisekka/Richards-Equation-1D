@@ -1,6 +1,6 @@
 0 h | mm: ET 0.0000, input 0.0000, drainage 0.0000, storage change 0.0000, balance error 0.000e+00
 1 h | mm: ET 0.0000, input 5.0000, drainage 0.0141, storage change 4.9859, balance error -2.043e-14
-3 h | mm: ET 0.0000, input 15.0000, drainage 0.0424, storage change 14.9576, balance error -3.020e-14
-6 h | mm: ET 0.0000, input 30.0000, drainage 0.0848, storage change 29.9152, balance error -4.263e-14
-12 h | mm: ET 0.0000, input 30.0000, drainage 0.1696, storage change 29.8304, balance error -3.553e-14
-24 h | mm: ET 0.0000, input 30.0000, drainage 0.3392, storage change 29.6608, balance error -1.528e-13
+3 h | mm: ET 0.0000, input 15.0000, drainage 0.0424, storage change 14.9576, balance error -2.132e-14
+6 h | mm: ET 0.0000, input 30.0000, drainage 0.0848, storage change 29.9152, balance error -2.487e-14
+12 h | mm: ET 0.0000, input 30.0000, drainage 0.1696, storage change 29.8304, balance error 0.000e+00
+24 h | mm: ET 0.0000, input 30.0000, drainage 0.3392, storage change 29.6608, balance error -1.279e-13
