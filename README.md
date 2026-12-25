@@ -4,7 +4,7 @@ Developed by Prof. Isaya Kisekka, UC Davis
 
 > **Teaching disclaimer**
 >
-> > !IMPORTANT
+> !IMPORTANT
 > **Educational Purpose and Model Limitations**
 >
 > This model was developed by Prof. Isaya Kisekka for HYD 110,
@@ -12,9 +12,8 @@ Developed by Prof. Isaya Kisekka, UC Davis
 > California, Davis (UC Davis).
 >
 > The model is intentionally simplified for undergraduate teaching
-> purposes. It is designed to illustrate soil water movement,
-> root water uptake, irrigation scheduling, and agricultural water
-> management principles.
+> purposes. It illustrates soil water movement, root water uptake,
+> irrigation scheduling, and agricultural water management principles.
 >
 > Model predictions may be sensitive to spatial and temporal
 > discretization, hydraulic conductivity averaging, boundary
@@ -29,8 +28,13 @@ Developed by Prof. Isaya Kisekka, UC Davis
 > system design, or operational irrigation scheduling without
 > additional verification, calibration, and validation.
 >
-> Users are responsible for evaluating the suitability of the
-> model for their intended application.
+> **Guidance for HYD 110 students**
+>
+> Simulation results represent estimates based on model assumptions.
+> Students should emphasize physical understanding, water balance
+> calculations, critical interpretation of results, and justification
+> of irrigation management decisions. Small numerical differences
+> between treatments should be interpreted cautiously.
 
 Simulate vertical soil water flow during and after irrigation or rainfall. The Python solver reads an Excel workbook and produces water content and pressure head profiles.
 
