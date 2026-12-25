@@ -76,6 +76,41 @@ rate independently and adjust event start times and durations.
 4. Write a one-page recommendation to the grower with numerical evidence,
    operating instructions, tradeoffs and model limitations.
 
+5. Critical evaluation of irrigation design and
+   long-term sustainability
+
+   a. Compare the initial and final root-zone soil
+      water storage for each of your three proposed
+      irrigation schedules.
+
+   b. Calculate the cumulative transpiration deficit
+      and remaining plant-available water at the end
+      of the 30-day simulation for each schedule.
+
+   c. Determine whether the schedule producing
+      the greatest cumulative transpiration also
+      maintains the most favorable ending soil
+      water conditions.
+
+   d. Assume that the crop requires an additional
+      15 days of irrigation beyond the simulation
+      period. Discuss how this information might
+      influence your recommendation. An additional
+      simulation is not required.
+
+   e. Explain how changing the assumed sandy loam
+      field capacity from 33 kPa to 10 kPa suction
+      could influence your interpretation of soil
+      water depletion and irrigation scheduling
+      requirements. Refer to your findings from HW 2.
+
+   f. Identify two field measurements that you
+      would recommend to the grower to evaluate
+      and adjust your proposed irrigation schedule.
+
+   Incorporate the most important findings into
+   your one-page grower recommendation.
+
 **Workbook focus**
 
 Replace Starter.xlsx with three copies named A.xlsx, B.xlsx and C.xlsx. Design the events in A5:D34. Delete unused event values. Keep a backup outside this folder.
