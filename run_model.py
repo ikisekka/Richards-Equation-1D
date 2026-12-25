@@ -1,4 +1,18 @@
-# Developed by Prof. Isaya Kisekka, UC Davis
+# EDUCATIONAL DISCLAIMER
+# Developed by Prof. Isaya Kisekka, UC Davis, for HYD 110
+# Irrigation Systems and Water Management.
+#
+# This model is intentionally simplified for undergraduate teaching.
+# Numerical results depend on model assumptions and discretization.
+# Preliminary numerical verification has been performed, but
+# comprehensive verification, calibration, and field validation
+# remain incomplete.
+#
+# Students should emphasize physical interpretation, water balance,
+# and irrigation management principles.
+#
+# Additional verification, calibration, and validation are required
+# before research, commercial design, or operational applications.
 
 """Vertical mixed-form Richards equation in a homogeneous soil.
 Depth z and Darcy flux q are positive downward. Units are metres and hours.
