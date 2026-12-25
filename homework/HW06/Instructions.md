@@ -79,6 +79,36 @@ at 1 m. Positive net flux is downward.
    exceed 100%? Explain negative net root drainage and why drainage at the
    two depths can differ. Distinguish irrigation savings from reductions
    in consumptive water use in California.
+5. Agricultural water conservation and groundwater
+   sustainability in California
+
+   A grower reduces seasonal applied irrigation
+   from 500 mm to 420 mm following an irrigation
+   management improvement. Actual seasonal
+   evapotranspiration decreases from 450 mm
+   to 430 mm.
+
+   Assume the irrigated area is 100 hectares
+   and seasonal precipitation is unchanged.
+
+   a. Calculate the reduction in applied irrigation
+      in millimetres and cubic metres.
+
+   b. Calculate the reduction in consumptive water
+      use associated with evapotranspiration in
+      millimetres and cubic metres.
+
+   c. Identify water balance components that could
+      explain the difference between these two
+      reductions.
+
+   d. Explain why a reduction in groundwater pumping
+      does not necessarily produce an equivalent
+      improvement in groundwater storage.
+
+   e. Discuss the implications of these findings
+      for agricultural water management under SGMA.
+
 
 **Workbook focus**
 
