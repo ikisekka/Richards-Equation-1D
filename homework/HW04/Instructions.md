@@ -71,6 +71,27 @@ at hours 0 and 12, and four 2 h events starting at hours 0, 6, 12 and 18.
 3. Explain whether pulsing improved retention and why. Discuss how lateral
    spreading around drip emitters limits a one-dimensional interpretation.
 
+4. **Influence of redistribution time**
+
+   The continuous, two-pulse and four-pulse irrigation
+   treatments terminate at different simulation times.
+
+   a. Determine the elapsed redistribution period for
+      each treatment at simulation hour 72.
+
+   b. Calculate root-zone water retention for each
+      treatment exactly 48 hours after its final
+      irrigation event. Use management.csv to obtain
+      the corresponding root-zone storage values.
+
+   c. Compare these results with the retention values
+      calculated at simulation hour 72.
+
+   d. Does your conclusion regarding the effectiveness
+      of pulse irrigation change when equal redistribution
+      periods are considered? Explain your answer using
+      soil water flow principles.
+
 **Workbook focus**
 
 Inspect the event rows in A5:D8. Verify total depth before comparing pulses.
