@@ -83,6 +83,35 @@ Use Kcb = 0.90 and Ke = 0.15 for both dual-coefficient methods.
 6. Can simulations alone establish accuracy? Propose field measurements
    that would distinguish the models and explain how you would use them.
 
+7. Critical evaluation of simulated crop water stress
+
+   a. For each FAO-56 treatment, determine the maximum
+      recorded root-zone depletion and compare it
+      with the readily available water (RAW).
+
+   b. Determine whether the model reports root water
+      uptake reductions during periods when recorded
+      root-zone depletion remains below RAW.
+
+   c. Inspect the root water uptake implementation
+      or accompanying model documentation. Explain
+      how local soil water availability constraints
+      could produce this behavior.
+
+   d. For the Feddes treatments, examine the available
+      soil water pressure-head profiles. Determine
+      whether the recorded pressure heads provide
+      evidence of excessively wet or excessively
+      dry soil conditions.
+
+   e. Explain why cumulative stress hours alone
+      cannot establish the severity of physiological
+      crop water stress.
+
+   f. Identify two additional model outputs or field
+      measurements that would help distinguish
+      the causes of simulated uptake reductions.
+
 **Workbook focus**
 
 Compare Crop and Evapotranspiration B6 and B10:B18 at matched irrigation depths.
